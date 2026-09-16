@@ -21,7 +21,7 @@ being its own process against a shared schema.
 
 **Who gets fetched is decided by the Permission Catalog**, not a bespoke
 account flag: `src/services/permissionResolver.js` resolves the same
-`canViewRTO`/`canViewChallans` features DriveInnovate's read API already
+`menu.rtoDetails`/`menu.challans` features DriveInnovate's read API already
 gates on (direct feature grant, OR a grant of their module, OR a grant of any
 package containing that module — papa holds every feature implicitly),
 mirroring `driveinnovate/server/src/services/permission.service.js#

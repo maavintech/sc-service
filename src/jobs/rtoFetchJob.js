@@ -3,7 +3,7 @@
  *
  * Runs weekly, Monday 09:00 IST (RTO/insurance/tax data changes slowly — no
  * need for the challan job's 8h cadence). For every ACTIVE account that
- * holds the 'canViewRTO' Permission Catalog feature (the same permission
+ * holds the 'menu.rtoDetails' Permission Catalog feature (the same permission
  * that gates the web read API — see permissionResolver.js), fetches VAHAN
  * data for its active vehicles and upserts rto_details
  * (src/services/rtoMapper.js — never lets a blank/not-found response
@@ -33,11 +33,11 @@ async function runRtoFetchJob() {
   let totalVehicles = 0, successCount = 0, failedCount = 0, quotaHit = false;
 
   try {
-    const enabledIds = await getAccountIdsWithFeature('canViewRTO');
+    const enabledIds = await getAccountIdsWithFeature('menu.rtoDetails');
     const clients = enabledIds.size
       ? await User.findAll({ where: { status: 'active', id: { [Op.in]: [...enabledIds] } }, attributes: ['id'] })
       : [];
-    console.log(`[RtoFetchJob] ${clients.length} active account(s) hold canViewRTO`);
+    console.log(`[RtoFetchJob] ${clients.length} active account(s) hold menu.rtoDetails`);
 
     for (const client of clients) {
       if (quotaHit) break;

@@ -1,7 +1,7 @@
 /**
  * challanFetchJob.js
  *
- * Runs every 8h. For every ACTIVE account that holds the 'canViewChallans'
+ * Runs every 8h. For every ACTIVE account that holds the 'menu.challans'
  * Permission Catalog feature (the same permission that gates the web read
  * API — see permissionResolver.js), fetches challan data for its active
  * vehicles and upserts challans (src/services/challanMapper.js — one row per
@@ -30,11 +30,11 @@ async function runChallanFetchJob() {
   let totalVehicles = 0, successCount = 0, failedCount = 0, quotaHit = false;
 
   try {
-    const enabledIds = await getAccountIdsWithFeature('canViewChallans');
+    const enabledIds = await getAccountIdsWithFeature('menu.challans');
     const clients = enabledIds.size
       ? await User.findAll({ where: { status: 'active', id: { [Op.in]: [...enabledIds] } }, attributes: ['id'] })
       : [];
-    console.log(`[ChallanFetchJob] ${clients.length} active account(s) hold canViewChallans`);
+    console.log(`[ChallanFetchJob] ${clients.length} active account(s) hold menu.challans`);
 
     for (const client of clients) {
       if (quotaHit) break;

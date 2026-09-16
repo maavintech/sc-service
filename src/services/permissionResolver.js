@@ -6,7 +6,7 @@
  * module; papa (parentId===0) holds every feature implicitly), computed set-
  * wise for every account at once instead of one row at a time.
  *
- * This is what makes 'canViewRTO'/'canViewChallans' the single source of
+ * This is what makes 'menu.rtoDetails'/'menu.challans' the single source of
  * truth for both sides: driveinnovate's read API gates on them per-request
  * via requirePermission(), and rtoFetchJob/challanFetchJob gate on them here
  * per scheduled run — the same Permission Catalog entry (papa/dealer sets it
@@ -16,7 +16,7 @@ const { Op } = require('sequelize');
 const { User, PermissionFeature, PermissionPackageModule, UserFeatureGrant, UserModuleGrant, UserPackageGrant } = require('../models');
 
 /**
- * @param {string} featureKey - e.g. 'canViewRTO' or 'canViewChallans'
+ * @param {string} featureKey - e.g. 'menu.rtoDetails' or 'menu.challans'
  * @returns {Promise<Set<number>>} userIds that hold this feature
  */
 async function getAccountIdsWithFeature(featureKey) {

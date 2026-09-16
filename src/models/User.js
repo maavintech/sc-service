@@ -6,7 +6,7 @@ const sequelize = require('../config/database');
 // own server owns writes to this table.
 //
 // Whether an account is fetched is decided by the Permission Catalog (the
-// same 'canViewRTO'/'canViewChallans' features that gate the web read API —
+// same 'menu.rtoDetails'/'menu.challans' features that gate the web read API —
 // see src/services/permissionResolver.js), not a column on this table.
 const User = sequelize.define('User', {
   id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
