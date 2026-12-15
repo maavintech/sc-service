@@ -35,8 +35,7 @@ on the read API).
 
 ## Scheduled jobs
 
-- **`rtoFetchJob`** — weekly, Monday 09:00 IST (`RTO_JOB_CRON`). RTO/insurance/
-  tax data changes slowly, so a weekly cadence is enough.
+- **`rtoFetchJob`** — daily, 09:00 IST (`RTO_JOB_CRON`).
 - **`challanFetchJob`** — every 8h (`CHALLAN_JOB_CRON`).
 - **`retryFailedRecordsJob`** — every 3h (`RETRY_JOB_CRON`), re-attempts
   whatever is sitting in `ulip_failed_records`; a recovered row is deleted, a

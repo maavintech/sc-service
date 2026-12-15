@@ -1,8 +1,7 @@
 /**
  * rtoFetchJob.js
  *
- * Runs weekly, Monday 09:00 IST (RTO/insurance/tax data changes slowly — no
- * need for the challan job's 8h cadence). For every ACTIVE account that
+ * Runs daily at 09:00 IST. For every ACTIVE account that
  * holds the 'menu.rtoDetails' Permission Catalog feature (the same permission
  * that gates the web read API — see permissionResolver.js), fetches VAHAN
  * data for its active vehicles and upserts rto_details
@@ -25,7 +24,7 @@ const { startRun, finishRun } = require('../services/jobRunTracker');
 const { REQUEST_NAMES, syncFailedRecords, recordBatchFailure } = require('../services/failedRecordsService');
 const { getAccountIdsWithFeature } = require('../services/permissionResolver');
 
-const SCHEDULE = process.env.RTO_JOB_CRON || '0 9 * * 1'; // Monday 09:00
+const SCHEDULE = process.env.RTO_JOB_CRON || '0 9 * * *'; // daily 09:00
 const TIMEZONE = process.env.ULIP_JOB_TZ || 'Asia/Kolkata';
 
 async function runRtoFetchJob() {
