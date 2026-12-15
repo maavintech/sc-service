@@ -10,6 +10,8 @@ const helmet = require('helmet');
 const apiKeyAuth = require('./src/middleware/apiKeyAuth');
 const rtoRoutes = require('./src/routes/rto.routes');
 const challanRoutes = require('./src/routes/challan.routes');
+const fastagRoutes = require('./src/routes/fastag.routes');
+const driverRoutes = require('./src/routes/driver.routes');
 const { sequelize, ensureOwnTables } = require('./src/models');
 const { startRtoFetchJob } = require('./src/jobs/rtoFetchJob');
 const { startChallanFetchJob } = require('./src/jobs/challanFetchJob');
@@ -26,6 +28,8 @@ app.get('/health', (req, res) => res.json({ success: true, service: 'ulip-servic
 // still useful for a manual/ad-hoc fetch outside the scheduled runs.
 app.use('/api/rto', apiKeyAuth, rtoRoutes);
 app.use('/api/challan', apiKeyAuth, challanRoutes);
+app.use('/api/fastag', apiKeyAuth, fastagRoutes);
+app.use('/api/driver', apiKeyAuth, driverRoutes);
 
 const PORT = process.env.PORT || 4501;
 

@@ -2,9 +2,10 @@
  * Resolves which accounts hold a given Permission Catalog feature — the same
  * union-of-grants logic as driveinnovate/server's
  * services/permission.service.js#getFeatureKeySet (direct feature grant, OR
- * a grant of the feature's module, OR a grant of any package containing that
- * module; papa (parentId===0) holds every feature implicitly), computed set-
- * wise for every account at once instead of one row at a time.
+ * a grant of the feature's module, OR a grant of a package containing the
+ * feature that has not been switched off for that account; papa (parentId===0)
+ * holds every feature implicitly), computed set-wise for every account at once
+ * instead of one row at a time.
  *
  * This is what makes 'menu.rtoDetails'/'menu.challans' the single source of
  * truth for both sides: driveinnovate's read API gates on them per-request
@@ -13,7 +14,10 @@
  * from the client's Permissions tab), no separate account-level flag.
  */
 const { Op } = require('sequelize');
-const { User, PermissionFeature, PermissionPackageModule, UserFeatureGrant, UserModuleGrant, UserPackageGrant } = require('../models');
+const {
+  User, PermissionFeature, PermissionPackageFeature, UserFeatureGrant, UserModuleGrant, UserPackageGrant,
+  UserPackageFeatureOff,
+} = require('../models');
 
 /**
  * @param {string} featureKey - e.g. 'menu.rtoDetails' or 'menu.challans'
@@ -26,10 +30,10 @@ async function getAccountIdsWithFeature(featureKey) {
     return new Set();
   }
 
-  const [directGrants, moduleGrants, packageModules, papas] = await Promise.all([
+  const [directGrants, moduleGrants, packageFeatures, papas] = await Promise.all([
     UserFeatureGrant.findAll({ where: { featureId: feature.id }, attributes: ['userId'] }),
     UserModuleGrant.findAll({ where: { moduleId: feature.moduleId }, attributes: ['userId'] }),
-    PermissionPackageModule.findAll({ where: { moduleId: feature.moduleId }, attributes: ['packageId'] }),
+    PermissionPackageFeature.findAll({ where: { featureId: feature.id }, attributes: ['packageId'] }),
     // di_user.parent_id is NULLable with no default — the root papa account's
     // row can have parent_id = NULL rather than a literal 0 (nothing in the
     // codebase ever explicitly writes 0 at account-creation time). Every
@@ -51,10 +55,15 @@ async function getAccountIdsWithFeature(featureKey) {
   // its own grant (direct/module/package) and is fetched under its own id.
   papas.forEach((p) => ids.add(p.id));
 
-  const packageIds = packageModules.map((pm) => pm.packageId);
+  const packageIds = packageFeatures.map((pf) => pf.packageId);
   if (packageIds.length) {
-    const packageGrants = await UserPackageGrant.findAll({ where: { packageId: { [Op.in]: packageIds } }, attributes: ['userId'] });
-    packageGrants.forEach((g) => ids.add(g.userId));
+    const [packageGrants, offs] = await Promise.all([
+      UserPackageGrant.findAll({ where: { packageId: { [Op.in]: packageIds } }, attributes: ['userId', 'packageId'] }),
+      UserPackageFeatureOff.findAll({ where: { featureId: feature.id }, attributes: ['userId', 'packageId'] }),
+    ]);
+    // An "off" removes only that one package's contribution for that account.
+    const off = new Set(offs.map((o) => `${o.userId}|${o.packageId}`));
+    packageGrants.forEach((g) => { if (!off.has(`${g.userId}|${g.packageId}`)) ids.add(g.userId); });
   }
 
   return ids;

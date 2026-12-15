@@ -6,7 +6,8 @@ const Challan = require('./Challan');
 const UlipJobRun = require('./UlipJobRun');
 const UlipFailedRecord = require('./UlipFailedRecord');
 const PermissionFeature = require('./PermissionFeature');
-const PermissionPackageModule = require('./PermissionPackageModule');
+const PermissionPackageFeature = require('./PermissionPackageFeature');
+const UserPackageFeatureOff = require('./UserPackageFeatureOff');
 const UserFeatureGrant = require('./UserFeatureGrant');
 const UserModuleGrant = require('./UserModuleGrant');
 const UserPackageGrant = require('./UserPackageGrant');
@@ -26,6 +27,7 @@ async function ensureOwnTables() {
 
 module.exports = {
   sequelize, User, Vehicle, RtoDetail, Challan, UlipJobRun, UlipFailedRecord,
-  PermissionFeature, PermissionPackageModule, UserFeatureGrant, UserModuleGrant, UserPackageGrant,
+  PermissionFeature, PermissionPackageFeature, UserFeatureGrant, UserModuleGrant, UserPackageGrant,
+  UserPackageFeatureOff,
   ensureOwnTables,
 };

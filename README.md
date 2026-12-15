@@ -59,6 +59,12 @@ Response: `{ "success": true, "results": [{ "vehicleNumber", "success", "data" |
 ### `POST /api/challan`
 Same request shape. `data` is `{ Pending_data: [...], Disposed_data: [...] }`.
 
+### `POST /api/fastag`
+Same request shape as RTO. `data` is the raw ULIP FASTAG body.
+
+### `POST /api/driver`
+Body: `{ "dlNumber": "...", "dob": "DD-MM-YYYY" }` → `{ "success": true, "data": <raw ULIP SARATHI body> }`.
+
 ### `GET /health`
 No auth. Liveness check.
 

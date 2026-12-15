@@ -24,6 +24,14 @@ async function callUlipWithRetry(url, data) {
     timeout: 20_000,
   });
 
+  // ULIP says why in the response body; axios's message only has the status, and
+  // this message is what gets stored as the vehicle's fetchError.
+  const withReason = (err) => {
+    const body = err.response?.data;
+    if (body) err.message += `: ${(typeof body === 'string' ? body : JSON.stringify(body)).slice(0, 300)}`;
+    return err;
+  };
+
   await acquireSlot();
 
   let token = await getValidToken();
@@ -58,11 +66,11 @@ async function callUlipWithRetry(url, data) {
           quotaErr.code = 'ULIP_QUOTA_EXCEEDED';
           throw quotaErr;
         }
-        throw retryErr;
+        throw withReason(retryErr);
       }
     }
 
-    throw err;
+    throw withReason(err);
   }
 }
 

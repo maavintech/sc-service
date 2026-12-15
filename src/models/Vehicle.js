@@ -12,6 +12,10 @@ const Vehicle = sequelize.define('Vehicle', {
   tableName: 'di_user_vehicle',
   underscored: true,
   timestamps: true,
+  // This table has no created_at; loading a whole row without this mapping
+  // fails with "Unknown column 'created_at'".
+  createdAt: 'registered_at',
+  updatedAt: 'updated_at',
 });
 
 module.exports = Vehicle;
