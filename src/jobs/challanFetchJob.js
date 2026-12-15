@@ -5,9 +5,9 @@
  * Permission Catalog feature (the same permission that gates the web read
  * API — see permissionResolver.js), fetches challan data for its active
  * vehicles and upserts challans (src/services/challanMapper.js — one row per
- * pending/disposed item, keyed on challanNumber, cancellation sweep for
- * challans withdrawn at source). Only ever touches rows this job itself
- * created (source:'ulip').
+ * pending/disposed item, keyed on challanNumber; a challan missing from a
+ * response is left as it is). Only ever touches rows this job itself created
+ * (source:'ulip').
  */
 
 'use strict';
@@ -68,12 +68,12 @@ async function runChallanFetchJob() {
           await syncVehicleChallans(Challan, vehicle, result.data || {});
           successCount++;
         } catch (err) {
-          console.error(`[ChallanFetchJob] DB sync failed for ${result.vehicleNumber}:`, err.message);
-          // Flip this result to failed (the ULIP fetch worked, only the DB
-          // write didn't) so syncFailedRecords below persists it to
+          console.error(`[ChallanFetchJob] Sync failed for ${result.vehicleNumber}:`, err.message);
+          // Flip this result to failed (the ULIP fetch worked, saving it
+          // didn't, at least in part) so syncFailedRecords below persists it to
           // ulip_failed_records instead of only logging to console.
           result.success = false;
-          result.error = `DB sync failed: ${err.message}`;
+          result.error = `Sync failed: ${err.message}`;
           failedCount++;
         }
       }
